@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pendulab"
+version = "0.1.0"
+description = "Symbolic (sympy) physics sandbox: cart + inverted pendulum with pygame, Arduino input, LQR and a leaderboard"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["sympy>=1.12", "numpy", "scipy", "pygame>=2.5", "pyserial"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+pendulab = "pendulab.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["pendulab*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
