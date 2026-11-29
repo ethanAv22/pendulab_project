@@ -1,15 +1,12 @@
-"""Fixed-step integrators (kept dependency-free for speed and determinism)."""
+# RK4 method for solving states
 from __future__ import annotations
 
-from typing import Callable
 
 import numpy as np
 
-Deriv = Callable[[np.ndarray], np.ndarray]
 
 
-def rk4(f: Deriv, s: np.ndarray, h: float) -> np.ndarray:
-    """One classical Runge-Kutta 4 step of ds/dt = f(s) with step ``h``."""
+def rk4(f, s: np.ndarray, h: float) -> np.ndarray:
     k1 = f(s)
     k2 = f(s + 0.5 * h * k1)
     k3 = f(s + 0.5 * h * k2)
