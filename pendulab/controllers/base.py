@@ -1,4 +1,4 @@
-"""Controller interface: swap controllers without touching the game loop."""
+# Controller interface: swap controllers without touching the game loop
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -9,11 +9,10 @@ from ..symbolic import System
 
 
 class Controller(ABC):
-    """Maps the system state to input values (``{input_name: value}``).
+    # Maps the system state to input values
 
-    Controllers re-tune themselves automatically: ``__call__`` compares the
-    system's ``param_version`` with the one it last tuned for.
-    """
+    # Controllers re-tune themselves automatically: "__call__" compares the
+    # system's "param_version" with the one it last tuned for.
 
     def __init__(self, system: System) -> None:
         self.system = system

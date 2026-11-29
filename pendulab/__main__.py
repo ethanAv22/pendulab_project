@@ -10,7 +10,6 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="pendulab", description="Symbolic cart-pendulum physics sandbox")
     ap.add_argument("--system", default="cart_pendulum", help="registered system to run")
     ap.add_argument("--list-systems", action="store_true")
-    ap.add_argument("--controller", choices=["lqr", "pd"], default="lqr", help="auto-balance algorithm")
     ap.add_argument("--start-auto", action="store_true", help="start in computer-balanced mode")
     ap.add_argument("--keyboard", action="store_true", help="ignore the Arduino, use the keyboard")
     ap.add_argument("--port", help="serial port (default: auto-detect)")
@@ -24,7 +23,7 @@ def main(argv: list[str] | None = None) -> None:
         print("\n".join(available_systems()))
         return
 
-    from .controllers import CascadePDController, LQRController
+    from .controllers import LQRController
     from .io import ArduinoInput, Calibration, FallbackInput, KeyboardInput
     from .leaderboard import Leaderboard
     from .ui import App
@@ -32,7 +31,7 @@ def main(argv: list[str] | None = None) -> None:
     system = make_system(args.system)
     controller = None
     if system.meta.get("game"):
-        controller = (LQRController if args.controller == "lqr" else CascadePDController)(system)
+        controller = (LQRController)(system)
     keyboard = KeyboardInput()
     device = keyboard if args.keyboard else FallbackInput(
         ArduinoInput(args.port, args.baud, Calibration(deadzone=args.deadzone, invert=args.invert_joy)),

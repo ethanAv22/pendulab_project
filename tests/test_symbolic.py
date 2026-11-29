@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from pendulab import make_system
-from pendulab.controllers import CascadePDController, LQRController
+from pendulab.controllers import LQRController
 from pendulab.symbolic import System
 from pendulab.systems import Damper, Mass1D, Spring, available_systems, register_system
 
@@ -48,7 +48,7 @@ def test_linearization_matches_numeric_jacobian(cp):
     assert np.allclose(A, An, atol=1e-5) and np.allclose(B, Bn, atol=1e-5)
 
 
-@pytest.mark.parametrize("Ctl", [LQRController, CascadePDController])
+@pytest.mark.parametrize("Ctl", [LQRController])
 @pytest.mark.parametrize("preset", ["easy", "normal", "hard"])
 def test_controllers_stabilize(Ctl, preset):
     s = make_system("cart_pendulum")
