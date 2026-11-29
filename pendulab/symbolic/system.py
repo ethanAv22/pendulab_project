@@ -1,4 +1,4 @@
-"""System: sums component contributions, derives and compiles the physics."""
+# System: sums component contributions, derives and compiles the physics
 from __future__ import annotations
 
 import math
@@ -12,17 +12,16 @@ from .integrators import rk4
 
 
 class System:
-    """A mechanical system described by generalized coordinates + components.
+    """A mechanical system described by generalized coordinates and components.
 
-    Workflow (all lazy; triggered on first use)::
+    Workflow:
 
-        derive()   symbolic Euler-Lagrange -> accelerations, energy, linearization
-        compile()  lambdify (with common-subexpression elimination) -> numpy code
+        derive()   symbolic Euler-Lagrange (accelerations, energy, linearization)
+        compile()  lambdify (numpy code)
         step()     RK4 on the compiled function
 
-    Changing a *parameter value* (``set_param``) never re-derives or re-compiles:
-    parameters are ordinary arguments of the compiled function.  Only changing
-    the *structure* (``add_component``) triggers a rebuild.
+    Changing a parameter value does not re-derive as it is an argument of the
+    compiled function. Adding a component, however, triggers a rebuild.
     """
 
     def __init__(self, name: str, coords: Sequence[str], components: Iterable[Component],
@@ -44,7 +43,7 @@ class System:
         self.params: dict[str, float] = {}
         self._collect()
 
-    # ------------------------------------------------------------------ setup
+    
     @property
     def n(self) -> int:
         return len(self.coords)
@@ -70,7 +69,6 @@ class System:
         self._built = False
 
     def add_component(self, comp: Component) -> "System":
-        """Add an element; the next use re-derives and re-compiles."""
         self.components.append(comp)
         self._collect()
         return self
@@ -78,7 +76,7 @@ class System:
     def find(self, cls: type) -> Component | None:
         return next((c for c in self.components if isinstance(c, cls)), None)
 
-    # ------------------------------------------------------------- symbolics
+    # Symbolic operations:
     def _namespace(self) -> Namespace:
         ns = Namespace(
             q={n: sp.Symbol(n, real=True) for n in self.coords},
@@ -93,7 +91,7 @@ class System:
         return ns
 
     def derive(self) -> dict[str, Any]:
-        """Euler-Lagrange equations solved for the accelerations (symbolic)."""
+        # Euler-Lagrange equations solved for the accelerations
         ns = self._namespace()
         q = [ns.q[n] for n in self.coords]
         qd = [ns.qd[n] for n in self.coords]
@@ -135,7 +133,7 @@ class System:
         param_syms = [ns.p[k] for k in self.param_names]
         f_expr = list(self._qd) + list(self._acc)
 
-        # compile: lambdify with CSE -> straight-line numpy code
+        # compile: lambdify to straight-line numpy code
         self._f = sp.lambdify(state_syms + input_syms + param_syms, f_expr,
                               modules="numpy", cse=True)
         self._energy = sp.lambdify(state_syms + param_syms, self._T + self._V,
@@ -156,19 +154,20 @@ class System:
         self._build()
         return self
 
-    # --------------------------------------------------------------- numerics
+    # numerics
     def _deriv(self, s: np.ndarray, u: np.ndarray, pv: np.ndarray) -> np.ndarray:
         return np.array(self._f(*s, *u, *pv), dtype=float)
+        # returns [q_dot..., q_ddot...] of length 2*n
 
     def deriv(self, s: np.ndarray | None = None, u: Sequence[float] | None = None) -> np.ndarray:
-        """ds/dt for state ``s`` (default: current) and inputs ``u``."""
-        self._build()
+        self._build() # self.built may be true and not run
         s = self.state if s is None else np.asarray(s, dtype=float)
         uv = np.array([self.input_values[k] for k in self.input_names] if u is None else u, dtype=float)
         return self._deriv(s, uv, self._pvec)
+        # Takes arrays of real numeric values to input into _deriv()
 
     def linearize(self) -> tuple[np.ndarray, np.ndarray]:
-        """State-space matrices (A, B) at the equilibrium, for current parameters."""
+        # State-space matrices (A, B) at the equilibrium, for current parameters
         self._build()
         A = np.array(self._A(*self._pvec), dtype=float).reshape(2 * self.n, 2 * self.n)
         B = np.array(self._B(*self._pvec), dtype=float).reshape(2 * self.n, len(self.input_names))
@@ -178,9 +177,10 @@ class System:
         self._build()
         s = self.state if s is None else s
         return float(self._energy(*s, *self._pvec))
+        # Used as a sanity check - not actually used to simulate results
 
     def step(self, dt: float, inputs: Mapping[str, float] | None = None) -> np.ndarray:
-        """Advance ``dt`` seconds (zero-order-hold inputs), sub-stepping RK4."""
+        # Advance dt seconds, sub-stepping RK4.
         self._build()
         for key, val in (inputs or {}).items():
             if key not in self.input_values:
@@ -191,7 +191,7 @@ class System:
         n = max(1, math.ceil(dt / self.max_step - 1e-9))
         h = dt / n
         s = self.state
-        f = lambda x: self._deriv(x, u, pv)  # noqa: E731
+        f = lambda x: self._deriv(x, u, pv)
         for _ in range(n):
             s = rk4(f, s, h)
         for name in self.angular:  # keep angles in [-pi, pi)
@@ -201,9 +201,9 @@ class System:
         self.time += dt
         return s
 
-    # ------------------------------------------------------------- parameters
+    # parameters
     def set_param(self, name: str, value: float) -> None:
-        """Change a parameter live (no re-derivation, no re-compile)."""
+        # Change a parameter live
         if name not in self.params:
             raise KeyError(f"unknown parameter {name!r}")
         value = float(value)
@@ -213,7 +213,6 @@ class System:
             self.param_version += 1
 
     def reset(self, state: Mapping[str, float] | None = None) -> None:
-        """Zero the state (or set coordinates/velocities by name, e.g. ``th_dot``)."""
         self.state = np.zeros(2 * self.n)
         for name, val in (state or {}).items():
             if name in self.coords:
