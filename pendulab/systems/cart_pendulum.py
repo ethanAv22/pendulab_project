@@ -1,9 +1,7 @@
-"""Reference system: inverted pendulum (point mass, massless rod) on a cart.
+# Reference system: inverted pendulum (point mass, massless rod) on a cart.
 
-Generalized coordinates: cart position ``x`` and pendulum angle ``th`` measured
-from *upright* (th = 0 is the unstable equilibrium).  Input ``F`` is the force on
-the cart.
-"""
+# Generalized coordinates: cart position "x" and pendulum angle "th" measured
+# from upright .  Input "F" is the force on the cart.
 from __future__ import annotations
 
 import math
@@ -16,6 +14,7 @@ from .registry import register_system
 
 PIVOT_Y = 0.2  # pivot height above the ground (drawing only)
 
+# Parameters for game difficulties
 PRESETS = {
     "easy":   {"M": 2.0, "m": 0.10, "l": 1.00, "b": 0.5, "c": 0.01},
     "normal": {"M": 1.0, "m": 0.20, "l": 0.60, "b": 0.3, "c": 0.005},
@@ -24,7 +23,8 @@ PRESETS = {
 
 
 class Cart(Component):
-    """Cart of mass ``M`` with viscous friction ``b``; driven by force input ``F``."""
+    # Cart of mass "M" with viscous friction "b"; driven by force input "F"
+    # Specialised cart (separate from Mass1D)
 
     PARAMS = {"M": 1.0, "b": 0.3}
     INPUTS = ("F",)
@@ -51,7 +51,7 @@ class Cart(Component):
 
 
 class PointPendulum(Component):
-    """Point mass ``m`` on a massless rod of length ``l``; pivot damping ``c``."""
+    # Point mass "m" on a massless rod of length "l"`; pivot damping "c".
 
     PARAMS = {"m": 0.2, "l": 0.6, "g": 9.81, "c": 0.005}
 
@@ -60,7 +60,7 @@ class PointPendulum(Component):
         self.xc, self.tc = cart_coord, angle_coord
 
     def kinetic(self, ns: Namespace):
-        # velocity of the bob from d/dt of its position, via the chain rule
+        # velocity of the bob from d/dt of its position
         m, l = ns.p["m"], ns.p["l"]
         th, thd, xd = ns.q[self.tc], ns.qd[self.tc], ns.qd[self.xc]
         vx = xd + l * sp.cos(th) * thd
@@ -84,11 +84,16 @@ class PointPendulum(Component):
 
 @register_system("cart_pendulum")
 def cart_pendulum(**param_overrides: float) -> System:
-    """Cart + inverted pendulum with the game metadata the UI/controllers use."""
+    # Cart + inverted pendulum with the game metadata the UI/controllers use
     system = System(
-        "cart_pendulum", ["x", "th"],
+        "cart_pendulum", 
+        
+        ["x", "th"],
+        
         [Track(2.5), Cart(), PointPendulum()],
+        
         angular=["th"],
+        
         meta={
             "game": True, "pos": "x", "angle": "th", "force_input": "F",
             "track_half": 2.5, "fail_angle": math.pi / 4, "force_range": (3.0, 25.0),
@@ -106,12 +111,9 @@ def cart_pendulum(**param_overrides: float) -> System:
     return system
 
 
+# Not used in the game, but used to show how adding a spring can be simplified
 @register_system("cart_pendulum_spring")
 def cart_pendulum_spring(k: float = 8.0) -> System:
-    """Same system, plus a spring tethering the cart to the left wall.
-
-    Adding a physical element is one line: ``add_component(Spring(...))``.
-    """
     system = cart_pendulum()
     system.name = "cart_pendulum_spring"
     system.add_component(Spring("x", k=k, rest=0.0, anchor=-2.5, y=0.12, half_width=0.2))

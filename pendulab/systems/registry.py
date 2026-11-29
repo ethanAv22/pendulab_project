@@ -1,4 +1,4 @@
-"""Plugin-style registry: ``@register_system("name")`` on a factory function."""
+# Lets you register system-builder functions by name using @register_system("name").
 from __future__ import annotations
 
 from typing import Callable
@@ -9,7 +9,7 @@ _FACTORIES: dict[str, Callable[..., System]] = {}
 
 
 def register_system(name: str):
-    """Decorator registering a ``factory(**kwargs) -> System`` under ``name``."""
+    # Decorator that saves a system-builder function under name so it can be looked up later.
     def deco(factory: Callable[..., System]) -> Callable[..., System]:
         if name in _FACTORIES:
             raise ValueError(f"system {name!r} already registered")

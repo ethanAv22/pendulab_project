@@ -24,10 +24,11 @@ class Namespace:
 
 
 class Component:
-    #: Parameter defaults (name -> value)
+    # Parameter defaults (name -> value)
     # Shared names across components must have matching defaults.
     PARAMS: dict[str, float] = {}
-    #: names of external inputs (generalized forces you can drive at run time)
+    
+    # names of external inputs (generalized forces you can drive at run time)
     INPUTS: tuple[str, ...] = ()
 
     def __init__(self, **overrides: float) -> None:
