@@ -1,7 +1,6 @@
-"""Game/run logic with no pygame dependency (so it is easy to test headless)."""
+# Game/run logic with no pygame dependency
 from __future__ import annotations
 
-import math
 
 import numpy as np
 
@@ -27,7 +26,7 @@ class Session:
         self.mode = "manual"
         self.reset()
 
-    # ------------------------------------------------------------------ state
+
     def reset(self) -> None:
         init = {}
         if self.angle:
@@ -54,7 +53,7 @@ class Session:
         """True if this finished run may go on the leaderboard."""
         return self.failed and self.manual_only and self.elapsed >= 1.0
 
-    # ----------------------------------------------------------------- update
+
     def force_from_input(self, inp: InputState) -> float:
         lo, hi = self.force_range
         return inp.axis * (lo + inp.knob * (hi - lo))

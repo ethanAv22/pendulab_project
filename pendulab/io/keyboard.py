@@ -1,4 +1,4 @@
-"""Keyboard fallback so everything works without hardware."""
+# Keyboard fallback so everything works without hardware.
 from __future__ import annotations
 
 from .base import InputDevice, InputState
@@ -19,7 +19,7 @@ class KeyboardInput(InputDevice):
         return InputState(float(axis), self.knob, "keyboard", True)
 
 
-class MockInput(InputDevice):
+class MockInput(InputDevice): # Only for testing, not actually used in gameplay
     """Scriptable device for tests and demos: ``axis_fn(t)`` is evaluated on poll."""
 
     def __init__(self, axis_fn=lambda t: 0.0, knob: float = 0.5) -> None:

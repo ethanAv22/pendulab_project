@@ -1,4 +1,4 @@
-"""World-unit drawing helpers (metres, y up) on top of pygame."""
+# World-unit drawing helpers (meters, y up) on top of pygame
 from __future__ import annotations
 
 import math

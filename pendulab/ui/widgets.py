@@ -1,4 +1,4 @@
-"""Tiny pygame widgets."""
+# Tiny pygame widgets
 from __future__ import annotations
 
 import pygame

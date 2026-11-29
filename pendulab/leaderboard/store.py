@@ -1,4 +1,4 @@
-"""Persistent per-preset leaderboard (JSON, atomic writes)."""
+# Persistent per-preset leaderboard
 from __future__ import annotations
 
 import json
@@ -14,7 +14,7 @@ def default_path() -> Path:
 
 
 class Leaderboard:
-    """Top ``max_entries`` balance times per difficulty preset.
+    """Top "max_entries" balance times per difficulty preset.
 
     Each entry also records the full parameter set the run used.
     """

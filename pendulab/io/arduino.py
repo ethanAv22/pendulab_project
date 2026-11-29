@@ -20,7 +20,7 @@ KNOWN_VIDS = {0x2341, 0x2A03, 0x1A86, 0x0403, 0x10C4}  # Arduino, CH340, FTDI, C
 
 
 def parse_line(line: bytes | str) -> tuple[int, int] | None:
-    """Parse ``J,<joy>,<knob>``; return ``None`` for any malformed line."""
+    """Parse 'J,<joy>,<knob>'; return 'None' for any malformed line."""
     if isinstance(line, bytes):
         line = line.decode("ascii", errors="ignore")
     parts = line.strip().split(",")
@@ -78,7 +78,7 @@ class ArduinoInput(InputDevice):
         self._thread = threading.Thread(target=self._run, name="arduino-reader", daemon=True)
         self._thread.start()
 
-    # ----------------------------------------------------------------- public
+
     def recalibrate(self) -> None:
         """Average the next 30 samples as the stick centre (keep it released!)."""
         with self._lock:
@@ -95,7 +95,6 @@ class ArduinoInput(InputDevice):
         self._stop.set()
         self._thread.join(timeout=1.0)
 
-    # ---------------------------------------------------------------- reader
     def _open(self):
         port = self.port or find_arduino_port()
         if port is None:
@@ -149,7 +148,7 @@ class ArduinoInput(InputDevice):
 
 
 class FallbackInput(InputDevice):
-    """Use ``primary`` while it is connected, otherwise ``fallback`` (keyboard)."""
+    """Use "primary" while it is connected, otherwise "fallback" (keyboard)."""
 
     def __init__(self, primary: InputDevice, fallback: InputDevice) -> None:
         self.primary, self.fallback = primary, fallback

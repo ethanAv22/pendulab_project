@@ -1,4 +1,4 @@
-"""pygame front-end: menu, play, auto mode, sliders, leaderboard."""
+# pygame front-end: menu, play, auto mode, sliders, leaderboard
 from __future__ import annotations
 
 import numpy as np
@@ -18,8 +18,8 @@ SCENE_W = 700
 
 
 class App:
-    """Runs one :class:`System`.  Systems with ``meta['game']`` get the full
-    menu + leaderboard experience; others open straight into a sandbox viewer."""
+    """Systems with "meta['game']" get the full menu + leaderboard experience; 
+    others open straight into a sandbox viewer."""
 
     def __init__(self, system: System, controller: Controller | None = None,
                  input_device: InputDevice | None = None, leaderboard: Leaderboard | None = None,
@@ -51,7 +51,7 @@ class App:
             self.session.set_mode("auto")
             self.session.reset()
 
-    # ----------------------------------------------------------------- logic
+
     def apply_preset(self, name: str) -> None:
         for k, v in self.system.meta["presets"][name].items():
             self.system.set_param(k, v)

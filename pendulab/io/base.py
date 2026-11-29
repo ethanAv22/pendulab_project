@@ -1,4 +1,4 @@
-"""Input device interface shared by keyboard, Arduino and mock devices."""
+# Input device interface shared by keyboard, Arduino and mock devices
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -16,10 +16,10 @@ class InputState:
 class InputDevice(ABC):
     @abstractmethod
     def poll(self, dt: float) -> InputState:
-        """Latest input.  ``dt`` is the time since the previous poll."""
+        """Latest input. "dt" is the time since the previous poll."""
 
     def recalibrate(self) -> None:
-        """Re-centre the stick (no-op for devices that don't need it)."""
+        """Re-center the stick (no-op for devices that don't need it)."""
 
     def close(self) -> None:
         """Release resources."""
