@@ -57,9 +57,7 @@ class System:
                     raise ValueError(f"shared parameter {key!r} has conflicting defaults")
                 params[key] = val
         params.update({k: v for k, v in old.items() if k in params})
-        inputs: list[str] = []
-        for comp in self.components:
-            inputs += [i for i in comp.inputs if i not in inputs]
+        inputs = list(dict.fromkeys(i for comp in self.components for i in comp.inputs))
         self.params = params
         self.param_names = list(params)
         self.input_names = inputs
@@ -72,9 +70,6 @@ class System:
         self.components.append(comp)
         self._collect()
         return self
-
-    def find(self, cls: type) -> Component | None:
-        return next((c for c in self.components if isinstance(c, cls)), None)
 
     # Symbolic operations:
     def _namespace(self) -> Namespace:
@@ -95,7 +90,6 @@ class System:
         ns = self._namespace()
         q = [ns.q[n] for n in self.coords]
         qd = [ns.qd[n] for n in self.coords]
-        qdd = [sp.Symbol(f"{n}_ddot", real=True) for n in self.coords]
 
         T = sum((c.kinetic(ns) for c in self.components), sp.Integer(0))
         V = sum((c.potential(ns) for c in self.components), sp.Integer(0))
@@ -106,14 +100,12 @@ class System:
                 Q[self.coords.index(name)] += expr
         L = T - V
 
-        eqs = []
-        for i in range(self.n):
-            p_i = sp.diff(L, qd[i])
-            ddt_p = sum(sp.diff(p_i, q[j]) * qd[j] + sp.diff(p_i, qd[j]) * qdd[j]
-                        for j in range(self.n))
-            eqs.append(ddt_p - sp.diff(L, q[i]) - Q[i] + sp.diff(R, qd[i]))
-        A, b = sp.linear_eq_to_matrix(eqs, qdd)
-        acc = A.LUsolve(b)
+        # Euler-Lagrange in matrix form:  M(q) q_ddot = rhs
+        p = sp.Matrix([sp.diff(L, v) for v in qd])
+        M = p.jacobian(qd)
+        rhs = (sp.Matrix([sp.diff(L, v) for v in q]) + sp.Matrix(Q)
+               - sp.Matrix([sp.diff(R, v) for v in qd]) - p.jacobian(q) * sp.Matrix(qd))
+        acc = M.LUsolve(rhs)
         if self.simplify:
             acc = acc.applyfunc(sp.simplify)
 
