@@ -61,5 +61,5 @@ class Component:
 
     def draw(self, surface: Any, view: Any, state: Mapping[str, float],
              params: Mapping[str, float]) -> None:
-        """Draw this element.  ``view`` offers pygame-free world-unit helpers
-        (``view.line/circle/rect/spring``) so components never import pygame."""
+        """Draw this element.  "view" offers pygame-free world-unit helpers
+        ("view.line/circle/rect/spring") so components never import pygame."""
