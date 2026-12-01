@@ -23,8 +23,8 @@ If pygame fails to build on a very new Python version, install the drop-in repla
 ## Run
 
 ```
-python -m pendulab                        # Arduino auto-detected, keyboard fallback otherwise
-python -m pendulab --keyboard             # ignore the Arduino, use the keyboard
+python -m pendulab                        # Arduino auto-detected, keyboard works too
+python -m pendulab --keyboard             # ignore the Arduino, use the keyboard only
 python -m pendulab --start-auto           # start with the computer balancing
 python -m pendulab --system spring_mass   # a completely different system
 python -m pendulab --list-systems
@@ -46,13 +46,7 @@ All options:
 
 ### Running from an IDE such as Spyder
 
-Don't run files inside the `pendulab` folder directly, because the package uses relative imports. Instead, create a file named `run_pendulab.py` in the project root (next to `pyproject.toml`):
-
-```python
-from pendulab.__main__ import main
-
-if __name__ == "__main__":
-    main(["--keyboard"])   # remove "--keyboard" to use the Arduino
+Don't run files inside the `pendulab` folder directly, because the package uses relative imports. Instead, run a file named `run_pendulab.py` 
 ```
 
 If the pygame window freezes or won't reopen on a second run, restart the kernel, or run the file in an external system terminal.

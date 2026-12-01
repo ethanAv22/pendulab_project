@@ -148,18 +148,21 @@ class ArduinoInput(InputDevice):
 
 
 class FallbackInput(InputDevice):
-    """Use "primary" while it is connected, otherwise "fallback" (keyboard)."""
+    """Use ``primary`` while it is connected, otherwise ``fallback`` (keyboard)."""
 
     def __init__(self, primary: InputDevice, fallback: InputDevice) -> None:
         self.primary, self.fallback = primary, fallback
 
     def poll(self, dt: float) -> InputState:
         st = self.primary.poll(dt)
-        if st.connected:
-            return st
-        fb = self.fallback.poll(dt)
-        fb.source = "keyboard (Arduino not connected)"
-        return fb
+        kb = self.fallback.poll(dt)
+        if not st.connected:
+            kb.source = "keyboard (Arduino not connected)"
+            return kb
+        if kb.axis != 0:
+            st.axis = kb.axis
+            st.source = "arduino + keyboard"
+        return st
 
     def recalibrate(self) -> None:
         self.primary.recalibrate()
