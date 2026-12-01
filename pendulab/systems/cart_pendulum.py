@@ -111,11 +111,12 @@ def cart_pendulum(**param_overrides: float) -> System:
     return system
 
 
-# Not used in the game, but used to show how adding a spring can be simplified
+# Not used in the base game, but used to show how adding a spring can be simplified
 @register_system("cart_pendulum_spring")
 def cart_pendulum_spring(k: float = 8.0) -> System:
     system = cart_pendulum()
     system.name = "cart_pendulum_spring"
-    system.add_component(Spring("x", k=k, rest=0.0, anchor=-2.5, y=0.12, half_width=0.2))
-    system.meta["sliders"] = system.meta["sliders"] + [("k", "wall spring k (N/m)", 0.0, 40.0)]
+    system.add_component(Spring((-2.5, 0.12), ("x", 0.12), k=k, length=1.5))
+    system.meta["sliders"] = system.meta["sliders"] + [
+    ("k", "wall spring k (N/m)", 0.0, 40.0)]
     return system
