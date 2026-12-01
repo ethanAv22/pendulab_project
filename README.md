@@ -48,8 +48,9 @@ All options:
 
 Don't run files inside the `pendulab` folder directly, because the package uses relative imports. Instead, run a file named `run_pendulab.py` 
 ```
+Within this run file, it includes the different configurations of the simulation. Uncomment out the configuration you pick.
 
-If the pygame window freezes or won't reopen on a second run, restart the kernel, or run the file in an external system terminal.
+If the pygame window freezes or won't reopen on a second run, restart the kernel by closing and reopening Spyder, or run the file in an external system terminal.
 
 ## Playing
 
