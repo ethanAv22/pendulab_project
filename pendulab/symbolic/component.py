@@ -1,7 +1,3 @@
-# Component used to contribute symbolic pieces of physics (via SymPy)
-# Serves as a framework for various elements (spring, damper, rotor, etc.)
-# Only override what you need
-
 from __future__ import annotations
 
 from dataclasses import dataclass

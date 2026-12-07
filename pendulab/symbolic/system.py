@@ -12,17 +12,6 @@ from .integrators import rk4
 
 
 class System:
-    """A mechanical system described by generalized coordinates and components.
-
-    Workflow:
-
-        derive()   symbolic Euler-Lagrange (accelerations, energy, linearization)
-        compile()  lambdify (numpy code)
-        step()     RK4 on the compiled function
-
-    Changing a parameter value does not re-derive as it is an argument of the
-    compiled function. Adding a component, however, triggers a rebuild.
-    """
 
     def __init__(self, name: str, coords: Sequence[str], components: Iterable[Component],
                  angular: Iterable[str] = (), equilibrium: Mapping[str, float] | None = None,
@@ -56,8 +45,10 @@ class System:
                 if key in params and not math.isclose(params[key], val):
                     raise ValueError(f"shared parameter {key!r} has conflicting defaults")
                 params[key] = val
+                
         params.update({k: v for k, v in old.items() if k in params})
         inputs = list(dict.fromkeys(i for comp in self.components for i in comp.inputs))
+        
         self.params = params
         self.param_names = list(params)
         self.input_names = inputs
@@ -79,8 +70,10 @@ class System:
             p={n: sp.Symbol(n, real=True) for n in self.param_names},
             u={n: sp.Symbol(n, real=True) for n in self.input_names},
         )
+        
         names = [s.name for d in (ns.q, ns.qd, ns.p, ns.u) for s in d.values()]
         dupes = {x for x in names if names.count(x) > 1}
+        
         if dupes:
             raise ValueError(f"symbol names clash across coordinates/params/inputs: {sorted(dupes)}")
         return ns
@@ -95,6 +88,7 @@ class System:
         V = sum((c.potential(ns) for c in self.components), sp.Integer(0))
         R = sum((c.dissipation(ns) for c in self.components), sp.Integer(0))
         Q = [sp.Integer(0)] * self.n
+        
         for comp in self.components:
             for name, expr in comp.forces(ns).items():
                 Q[self.coords.index(name)] += expr
@@ -103,9 +97,11 @@ class System:
         # Euler-Lagrange in matrix form:  M(q) q_ddot = rhs
         p = sp.Matrix([sp.diff(L, v) for v in qd])
         M = p.jacobian(qd)
+        
         rhs = (sp.Matrix([sp.diff(L, v) for v in q]) + sp.Matrix(Q)
                - sp.Matrix([sp.diff(R, v) for v in qd]) - p.jacobian(q) * sp.Matrix(qd))
         acc = M.LUsolve(rhs)
+        
         if self.simplify:
             acc = acc.applyfunc(sp.simplify)
 
@@ -113,11 +109,13 @@ class System:
         self._q, self._qd = q, qd
         self._acc = acc
         self.accelerations = {n: acc[i] for i, n in enumerate(self.coords)}
+        
         return self.accelerations
 
     def _build(self) -> None:
         if self._built:
             return
+        
         self.derive()
         ns = self._ns
         state_syms = self._q + self._qd
@@ -174,6 +172,7 @@ class System:
     def step(self, dt: float, inputs: Mapping[str, float] | None = None) -> np.ndarray:
         # Advance dt seconds, sub-stepping RK4.
         self._build()
+        
         for key, val in (inputs or {}).items():
             if key not in self.input_values:
                 raise KeyError(f"unknown input {key!r}; have {self.input_names}")
@@ -184,11 +183,13 @@ class System:
         h = dt / n
         s = self.state
         f = lambda x: self._deriv(x, u, pv)
+        
         for _ in range(n):
             s = rk4(f, s, h)
         for name in self.angular:  # keep angles in [-pi, pi)
             i = self.coords.index(name)
             s[i] = (s[i] + math.pi) % (2 * math.pi) - math.pi
+            
         self.state = s
         self.time += dt
         return s
@@ -198,6 +199,7 @@ class System:
         # Change a parameter live
         if name not in self.params:
             raise KeyError(f"unknown parameter {name!r}")
+            
         value = float(value)
         if self.params[name] != value:
             self.params[name] = value
