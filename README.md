@@ -4,6 +4,9 @@ A symbolic physics sandbox. The first system is a **cart with an inverted pendul
 
 Because the physics is derived symbolically from energies, the same engine can be pointed at very different systems (springs, masses, pendulums) without rewriting any equations.
 
+The slides for the project are attached below: [View Presentation](https://docs.google.com/presentation/d/1cqzfazv7K41uP5sFOqaynFVQvSz3od4X_3kLa20L7bI/edit?usp=sharing)
+
+
 ## Install
 
 Requires Python 3.10 or newer.
